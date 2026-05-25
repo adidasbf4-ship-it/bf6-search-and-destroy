@@ -1,0 +1,43 @@
+﻿{
+    "dualStrike": {
+        "gameMode": "DUALSTRIKE (BEST OF 11)",
+        "alphaSide": "ALPHA",
+        "bravoSide": "BRAVO",
+        "round": "MANCHE {}",
+        "score": "{} - {}",
+        "firstTo": "PREMIER A {} VICTOIRES",
+        "objective": "CAPTUREZ 2 ZONES SUR 3 OU EPUISEZ LES TICKETS ADVERSES",
+        "deployCountdown": "DEPLOIEMENT DANS {}",
+        "tickets": "TICKETS : {}",
+        "zoneA": "ZONE A",
+        "zoneB": "ZONE B",
+        "zoneC": "ZONE C",
+        "contested": "CONTESTE",
+        "zoneOwned": "POSSEDE",
+        "zoneCapturing": "CAPTURE {}%",
+        "roundWon": "MANCHE GAGNEE",
+        "roundLost": "MANCHE PERDUE",
+        "winReasons": {
+            "twoZonesCaptured": "NOUS CONTROLONS 2 ZONES SUR 3",
+            "ticketsDepleted":  "NOUS AVONS EPUISE LES TICKETS ADVERSES"
+        },
+        "loseReasons": {
+            "twoZonesCaptured": "L ENNEMI CONTROLE 2 ZONES SUR 3",
+            "ticketsDepleted":  "NOS TICKETS SONT EPUISES"
+        },
+        "nextRoundCountdown": "MANCHE {} DANS {}s",
+        "halftime": "MI-TEMPS — CHANGEMENT DE COTES",
+        "victory": "VICTOIRE",
+        "defeat": "DEFAITE",
+        "victoryReason": "VICTOIRE {} - {}",
+        "defeatReason": "DEFAITE {} - {}",
+        "gameEndCountdown": "FIN DE PARTIE DANS {}",
+        "scoreboard": {
+            "columns": {
+                "kills": "KILLS",
+                "assists": "ASSISTS",
+                "deaths": "DEATHS"
+            }
+        }
+    }
+}
