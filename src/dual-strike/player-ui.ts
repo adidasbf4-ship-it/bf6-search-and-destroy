@@ -338,8 +338,9 @@ export class PlayerUI {
             ),
         });
 
-        // --- Barres de capture des zones A et B ---
-        const zonesContainer = SolidUI.h(UIContainer, {
+        // --- Barres de capture des zones A, B et C ---
+        // Zone A (gauche) et B (droite) sur la premiere ligne
+        const zonesTopContainer = SolidUI.h(UIContainer, {
             y: 220,
             width: 560, height: 70,
             anchor: mod.UIAnchor.TopCenter,
@@ -347,10 +348,23 @@ export class PlayerUI {
             visible,
             receiver: this._player,
         });
-        this._hudElements.push(zonesContainer);
+        this._hudElements.push(zonesTopContainer);
 
-        this._createZoneBar(zonesContainer, 'A', mod.UIAnchor.TopLeft);
-        this._createZoneBar(zonesContainer, 'B', mod.UIAnchor.TopRight);
+        this._createZoneBar(zonesTopContainer, 'A', mod.UIAnchor.TopLeft);
+        this._createZoneBar(zonesTopContainer, 'B', mod.UIAnchor.TopRight);
+
+        // Zone C (centre) sur la deuxieme ligne
+        const zonesBottomContainer = SolidUI.h(UIContainer, {
+            y: 298,
+            width: 560, height: 70,
+            anchor: mod.UIAnchor.TopCenter,
+            bgFill: mod.UIBgFill.None,
+            visible,
+            receiver: this._player,
+        });
+        this._hudElements.push(zonesBottomContainer);
+
+        this._createZoneBar(zonesBottomContainer, 'C', mod.UIAnchor.TopCenter);
     }
 
     /** Bloc d'equipe : victoires de manche + tickets. */
@@ -401,13 +415,20 @@ export class PlayerUI {
         });
     }
 
-    /** Barre de capture pour une zone (A ou B). */
-    private _createZoneBar(parent: UIContainer, zone: 'A' | 'B', anchor: mod.UIAnchor): void {
-        const isA     = zone === 'A';
-        const percent = () => isA ? PlayerUI._gameState.zoneAPercent : PlayerUI._gameState.zoneBPercent;
-        const owner   = () => isA ? PlayerUI._gameState.zoneAOwner   : PlayerUI._gameState.zoneBOwner;
-        const capturing = () => isA ? PlayerUI._gameState.zoneACapturingTeam : PlayerUI._gameState.zoneBCapturingTeam;
-        const contested = () => isA ? PlayerUI._gameState.zoneAContested     : PlayerUI._gameState.zoneBContested;
+    /** Barre de capture pour une zone (A, B ou C). */
+    private _createZoneBar(parent: UIContainer, zone: 'A' | 'B' | 'C', anchor: mod.UIAnchor): void {
+        const percent   = () => zone === 'A' ? PlayerUI._gameState.zoneAPercent
+                              : zone === 'B' ? PlayerUI._gameState.zoneBPercent
+                              :                PlayerUI._gameState.zoneCPercent;
+        const owner     = () => zone === 'A' ? PlayerUI._gameState.zoneAOwner
+                              : zone === 'B' ? PlayerUI._gameState.zoneBOwner
+                              :                PlayerUI._gameState.zoneCOwner;
+        const capturing = () => zone === 'A' ? PlayerUI._gameState.zoneACapturingTeam
+                              : zone === 'B' ? PlayerUI._gameState.zoneBCapturingTeam
+                              :                PlayerUI._gameState.zoneCCapturingTeam;
+        const contested = () => zone === 'A' ? PlayerUI._gameState.zoneAContested
+                              : zone === 'B' ? PlayerUI._gameState.zoneBContested
+                              :                PlayerUI._gameState.zoneCContested;
 
         const zoneColor = (): mod.Vector3 => {
             if (contested()) return PlayerUI._CONTESTED_COLOR;
@@ -437,9 +458,10 @@ export class PlayerUI {
             textSize: 26,
             textColor: zoneColor,
             bgFill: mod.UIBgFill.None,
-            message: () => mod.Message(zone === 'A'
-                ? mod.stringkeys.dualStrike.zoneA
-                : mod.stringkeys.dualStrike.zoneB,
+            message: () => mod.Message(
+                zone === 'A' ? mod.stringkeys.dualStrike.zoneA
+              : zone === 'B' ? mod.stringkeys.dualStrike.zoneB
+              :                mod.stringkeys.dualStrike.zoneC,
             ),
         });
 

@@ -8,9 +8,9 @@ import { Unit }              from '../search-and-destroy/unit.ts';
 
 /**
  * Round DUALSTRIKE :
- *   - 2 zones de capture (A et B)
+ *   - 3 zones de capture (A, B et C)
  *   - 30 tickets par equipe
- *   - Victoire : capturer A + B OU epuiser les tickets adverses
+ *   - Victoire : controler 2 zones sur 3 OU epuiser les tickets adverses
  *   - Pas de limite de temps
  */
 export class Round {
@@ -31,6 +31,7 @@ export class Round {
     private readonly _unitB: Unit;
     private readonly _zoneA: CaptureZone;
     private readonly _zoneB: CaptureZone;
+    private readonly _zoneC: CaptureZone;
     private readonly _tickets: Record<1 | 2, number>;
     private readonly _deploymentManager: DeploymentManager;
     private readonly _deployDelay: number;
@@ -46,10 +47,10 @@ export class Round {
     // Callbacks
     private readonly _onRoundEnd:                () => void;
     private readonly _onTicketLost?:             (team: 1 | 2, remaining: number) => void;
-    private readonly _onZoneCaptured?:           (zone: 'A' | 'B', team: 1 | 2) => void;
-    private readonly _onZoneNeutralized?:        (zone: 'A' | 'B') => void;
-    private readonly _onZoneContested?:          (zone: 'A' | 'B') => void;
-    private readonly _onZoneCapturing?:          (zone: 'A' | 'B', team: 1 | 2, percent: number) => void;
+    private readonly _onZoneCaptured?:           (zone: 'A' | 'B' | 'C', team: 1 | 2) => void;
+    private readonly _onZoneNeutralized?:        (zone: 'A' | 'B' | 'C') => void;
+    private readonly _onZoneContested?:          (zone: 'A' | 'B' | 'C') => void;
+    private readonly _onZoneCapturing?:          (zone: 'A' | 'B' | 'C', team: 1 | 2, percent: number) => void;
     private readonly _onDeploymentReleased?:     () => void;
     private readonly _onDeployCountdownSecond?:  (seconds: number) => void;
 
@@ -77,6 +78,13 @@ export class Round {
         });
 
         this._zoneB = new CaptureZone('B', params.zoneBPosition, {
+            onCaptured:    (z, t) => { this._onZoneCaptured?.(z.id, t);   this._checkWinConditions(); },
+            onNeutralized: (z)    => { this._onZoneNeutralized?.(z.id); },
+            onContested:   (z)    => { this._onZoneContested?.(z.id); },
+            onCapturing:   (z, t, p) => { this._onZoneCapturing?.(z.id, t, p); },
+        });
+
+        this._zoneC = new CaptureZone('C', params.zoneCPosition, {
             onCaptured:    (z, t) => { this._onZoneCaptured?.(z.id, t);   this._checkWinConditions(); },
             onNeutralized: (z)    => { this._onZoneNeutralized?.(z.id); },
             onContested:   (z)    => { this._onZoneContested?.(z.id); },
@@ -148,12 +156,16 @@ export class Round {
     private _checkWinConditions(): void {
         if (this._endTime) return;
 
-        // Victoire par capture des deux zones
-        if (this._zoneA.owner === 1 && this._zoneB.owner === 1) {
-            return this._end(Round.WinCondition.BothZonesCaptured, this._unitA);
+        // Victoire par controle de 2 zones sur 3
+        const zones = [this._zoneA, this._zoneB, this._zoneC];
+        const team1Zones = zones.filter(z => z.owner === 1).length;
+        const team2Zones = zones.filter(z => z.owner === 2).length;
+
+        if (team1Zones >= 2) {
+            return this._end(Round.WinCondition.TwoZonesCaptured, this._unitA);
         }
-        if (this._zoneA.owner === 2 && this._zoneB.owner === 2) {
-            return this._end(Round.WinCondition.BothZonesCaptured, this._unitB);
+        if (team2Zones >= 2) {
+            return this._end(Round.WinCondition.TwoZonesCaptured, this._unitB);
         }
 
         // Victoire par epuisement des tickets
@@ -176,6 +188,7 @@ export class Round {
         this._deploymentManager.lock();
         this._zoneA.disable();
         this._zoneB.disable();
+        this._zoneC.disable();
 
         if (Round._logger.willLog(Logging.LogLevel.Info)) {
             Round._logger.log(
@@ -189,6 +202,7 @@ export class Round {
             mod.UndeployAllPlayers();
             this._zoneA.remove();
             this._zoneB.remove();
+            this._zoneC.remove();
         }, Round._END_TEARDOWN_MS);
 
         this._onRoundEnd();
@@ -199,6 +213,7 @@ export class Round {
     public get tickets():      Record<1 | 2, number>     { return this._tickets; }
     public get zoneA():        CaptureZone               { return this._zoneA; }
     public get zoneB():        CaptureZone               { return this._zoneB; }
+    public get zoneC():        CaptureZone               { return this._zoneC; }
     public get winningUnit():  Unit | undefined           { return this._winningUnit; }
     public get winCondition(): Round.WinCondition | undefined { return this._winCondition; }
     public get unitA():        Unit                      { return this._unitA; }
@@ -207,8 +222,8 @@ export class Round {
 
 export namespace Round {
     export enum WinCondition {
-        BothZonesCaptured = 'bothZonesCaptured',
-        TicketsDepleted   = 'ticketsDepleted',
+        TwoZonesCaptured = 'twoZonesCaptured',
+        TicketsDepleted  = 'ticketsDepleted',
     }
 
     export type Params = {
@@ -216,14 +231,15 @@ export namespace Round {
         unitB:              Unit;
         zoneAPosition:      CaptureZone.Position;
         zoneBPosition:      CaptureZone.Position;
+        zoneCPosition:      CaptureZone.Position;
         deploymentManager:  DeploymentManager;
         deployDelay?:       number;
         onRoundEnd:         () => void;
         onTicketLost?:      (team: 1 | 2, remaining: number) => void;
-        onZoneCaptured?:    (zone: 'A' | 'B', team: 1 | 2) => void;
-        onZoneNeutralized?: (zone: 'A' | 'B') => void;
-        onZoneContested?:   (zone: 'A' | 'B') => void;
-        onZoneCapturing?:   (zone: 'A' | 'B', team: 1 | 2, percent: number) => void;
+        onZoneCaptured?:    (zone: 'A' | 'B' | 'C', team: 1 | 2) => void;
+        onZoneNeutralized?: (zone: 'A' | 'B' | 'C') => void;
+        onZoneContested?:   (zone: 'A' | 'B' | 'C') => void;
+        onZoneCapturing?:   (zone: 'A' | 'B' | 'C', team: 1 | 2, percent: number) => void;
         onDeploymentReleased?: () => void;
         onDeployCountdownSecond?: (seconds: number) => void;
     };

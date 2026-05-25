@@ -56,6 +56,7 @@ export namespace DualStrike {
     export type ZonePositions = {
         zoneA: CaptureZone.Position;
         zoneB: CaptureZone.Position;
+        zoneC: CaptureZone.Position;
     };
 
     export type Options = {
@@ -79,12 +80,16 @@ export namespace DualStrike {
         teamIds:                  Record<string, number>;
         zoneAPercent:             number;
         zoneBPercent:             number;
+        zoneCPercent:             number;
         zoneAOwner:               0 | 1 | 2;
         zoneBOwner:               0 | 1 | 2;
+        zoneCOwner:               0 | 1 | 2;
         zoneACapturingTeam:       0 | 1 | 2;
         zoneBCapturingTeam:       0 | 1 | 2;
+        zoneCCapturingTeam:       0 | 1 | 2;
         zoneAContested:           boolean;
         zoneBContested:           boolean;
+        zoneCContested:           boolean;
         clock:                    number;
     };
 
@@ -104,6 +109,7 @@ export namespace DualStrike {
         zonePositions: {
             zoneA: { x: 0, y: 0, z: 0 },
             zoneB: { x: 0, y: 0, z: 0 },
+            zoneC: { x: 0, y: 0, z: 0 },
         },
     };
 
@@ -124,12 +130,16 @@ export namespace DualStrike {
         teamIds:      { [ALPHA_UNIT.name]: ALPHA_UNIT.teamId, [BRAVO_UNIT.name]: BRAVO_UNIT.teamId },
         zoneAPercent:       0,
         zoneBPercent:       0,
+        zoneCPercent:       0,
         zoneAOwner:         0,
         zoneBOwner:         0,
+        zoneCOwner:         0,
         zoneACapturingTeam: 0,
         zoneBCapturingTeam: 0,
+        zoneCCapturingTeam: 0,
         zoneAContested:     false,
         zoneBContested:     false,
+        zoneCContested:     false,
         clock:              0,
     });
 
@@ -207,10 +217,10 @@ export namespace DualStrike {
             s.winCondition               = undefined;
             s.tickets[ALPHA_UNIT.name]   = Round.INITIAL_TICKETS;
             s.tickets[BRAVO_UNIT.name]   = Round.INITIAL_TICKETS;
-            s.zoneAPercent       = 0; s.zoneBPercent       = 0;
-            s.zoneAOwner         = 0; s.zoneBOwner         = 0;
-            s.zoneACapturingTeam = 0; s.zoneBCapturingTeam = 0;
-            s.zoneAContested     = false; s.zoneBContested  = false;
+            s.zoneAPercent       = 0; s.zoneBPercent       = 0; s.zoneCPercent       = 0;
+            s.zoneAOwner         = 0; s.zoneBOwner         = 0; s.zoneCOwner         = 0;
+            s.zoneACapturingTeam = 0; s.zoneBCapturingTeam = 0; s.zoneCCapturingTeam = 0;
+            s.zoneAContested     = false; s.zoneBContested  = false; s.zoneCContested = false;
         });
 
         logger.log(`Manche ${roundId} — ecran d info (${ROUND_START_INFO_S}s)`, LogLevel.Info);
@@ -232,6 +242,7 @@ export namespace DualStrike {
             unitB:            BRAVO_UNIT,
             zoneAPosition:    gameOptions.zonePositions.zoneA,
             zoneBPosition:    gameOptions.zonePositions.zoneB,
+            zoneCPosition:    gameOptions.zonePositions.zoneC,
             deploymentManager,
 
             onRoundEnd: () => _handleRoundEnd(round),
@@ -242,23 +253,27 @@ export namespace DualStrike {
             },
 
             onZoneCaptured: (zone, team) => {
-                if (zone === 'A') setGameState((s) => { s.zoneAOwner = team; s.zoneAPercent = 100; s.zoneACapturingTeam = team; s.zoneAContested = false; });
-                else              setGameState((s) => { s.zoneBOwner = team; s.zoneBPercent = 100; s.zoneBCapturingTeam = team; s.zoneBContested = false; });
+                if (zone === 'A')      setGameState((s) => { s.zoneAOwner = team; s.zoneAPercent = 100; s.zoneACapturingTeam = team; s.zoneAContested = false; });
+                else if (zone === 'B') setGameState((s) => { s.zoneBOwner = team; s.zoneBPercent = 100; s.zoneBCapturingTeam = team; s.zoneBContested = false; });
+                else                   setGameState((s) => { s.zoneCOwner = team; s.zoneCPercent = 100; s.zoneCCapturingTeam = team; s.zoneCContested = false; });
             },
 
             onZoneNeutralized: (zone) => {
-                if (zone === 'A') setGameState((s) => { s.zoneAOwner = 0; s.zoneAPercent = 0; s.zoneACapturingTeam = 0; });
-                else              setGameState((s) => { s.zoneBOwner = 0; s.zoneBPercent = 0; s.zoneBCapturingTeam = 0; });
+                if (zone === 'A')      setGameState((s) => { s.zoneAOwner = 0; s.zoneAPercent = 0; s.zoneACapturingTeam = 0; });
+                else if (zone === 'B') setGameState((s) => { s.zoneBOwner = 0; s.zoneBPercent = 0; s.zoneBCapturingTeam = 0; });
+                else                   setGameState((s) => { s.zoneCOwner = 0; s.zoneCPercent = 0; s.zoneCCapturingTeam = 0; });
             },
 
             onZoneContested: (zone) => {
-                if (zone === 'A') setGameState((s) => { s.zoneAContested = true; });
-                else              setGameState((s) => { s.zoneBContested = true; });
+                if (zone === 'A')      setGameState((s) => { s.zoneAContested = true; });
+                else if (zone === 'B') setGameState((s) => { s.zoneBContested = true; });
+                else                   setGameState((s) => { s.zoneCContested = true; });
             },
 
             onZoneCapturing: (zone, team, percent) => {
-                if (zone === 'A') setGameState((s) => { s.zoneAPercent = percent; s.zoneACapturingTeam = team; s.zoneAContested = false; });
-                else              setGameState((s) => { s.zoneBPercent = percent; s.zoneBCapturingTeam = team; s.zoneBContested = false; });
+                if (zone === 'A')      setGameState((s) => { s.zoneAPercent = percent; s.zoneACapturingTeam = team; s.zoneAContested = false; });
+                else if (zone === 'B') setGameState((s) => { s.zoneBPercent = percent; s.zoneBCapturingTeam = team; s.zoneBContested = false; });
+                else                   setGameState((s) => { s.zoneCPercent = percent; s.zoneCCapturingTeam = team; s.zoneCContested = false; });
             },
 
             onDeploymentReleased: () => {

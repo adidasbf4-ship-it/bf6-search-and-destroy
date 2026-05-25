@@ -59,7 +59,7 @@ export class CaptureZone {
 
     // Instance
 
-    public readonly id: 'A' | 'B';
+    public readonly id: 'A' | 'B' | 'C';
 
     private _captureProgress  = 0;
     private _capturingTeam: 0 | 1 | 2 = 0;
@@ -82,7 +82,7 @@ export class CaptureZone {
     private _onCapturing?:   (zone: CaptureZone, team: 1 | 2, percent: number) => void;
 
     public constructor(
-        id: 'A' | 'B',
+        id: 'A' | 'B' | 'C',
         position: CaptureZone.Position,
         callbacks: CaptureZone.Callbacks,
     ) {

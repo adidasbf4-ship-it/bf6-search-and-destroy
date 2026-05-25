@@ -26,6 +26,12 @@ const ZONE_B: DualStrike.ZonePositions['zoneB'] = {
     orientation: 90,
 };
 
+// Zone C — a definir sur la map (zone centrale ou flanc strategique)
+const ZONE_C: DualStrike.ZonePositions['zoneC'] = {
+    x: 338.60, y: 65.67, z: 92.00,
+    orientation: 0,
+};
+
 // ── Admin / telemetrie ─────────────────────────────────────────
 
 let adminDebugTool: DebugTool | undefined;
@@ -105,6 +111,6 @@ Events.OnPlayerLeaveGame.subscribe(destroyAdminDebugTool);
 
 Events.OnGameModeStarted.subscribe(() => {
     DualStrike.start({
-        zonePositions: { zoneA: ZONE_A, zoneB: ZONE_B },
+        zonePositions: { zoneA: ZONE_A, zoneB: ZONE_B, zoneC: ZONE_C },
     });
 });
